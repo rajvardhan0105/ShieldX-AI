@@ -1,0 +1,29 @@
+# Environments & Secrets
+.env
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/tsconfig.tsbuildinfo
+.cache/
+
+# Large downloaded datasets & generated reports (re-fetchable / reproducible)
+datasets/phishing_email/Phishing_Email.csv
+datasets/phishing_combined/texts.json
+datasets/phishing_combined/urls.json
+reports/*.pdf

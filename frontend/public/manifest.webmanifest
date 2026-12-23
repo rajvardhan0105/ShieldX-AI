@@ -1,0 +1,18 @@
+{
+  "name": "ShieldX AI — Generative AI Cybersecurity Platform",
+  "short_name": "ShieldX AI",
+  "description": "AI-driven phishing detection, SSRF-safe URL analysis, Pord AI copilot, and audit reporting.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "icons": [
+    {
+      "src": "/shieldx-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
