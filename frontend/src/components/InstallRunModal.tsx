@@ -9,6 +9,7 @@ import {
   Play,
   RefreshCw,
   Server,
+  Smartphone,
   Sparkles,
   Terminal,
   X,
@@ -237,8 +238,31 @@ export const InstallRunModal: React.FC = () => {
             </div>
             <p className="mt-1 text-[11px] text-[#9BAAC5]">
               Double-click <code className="text-[#F4F7FF]">Install_and_Run.bat</code> (or{" "}
-              <code className="text-[#F4F7FF]">ShieldX_Launcher.pyw</code>) in your ShieldX AI folder to
-              open the desktop GUI with dedicated <strong>Install</strong> & <strong>Run</strong> buttons.
+              <code className="text-[#F4F7FF]">ShieldX_Launcher.py</code>) in your ShieldX AI folder to
+              open the desktop GUI with dedicated <strong>Install</strong>, <strong>Run</strong>, and{" "}
+              <strong>Run (Phone / Wi-Fi)</strong> buttons.
+            </p>
+          </div>
+
+          {/* Mobile / Phone Access */}
+          <div className="mt-2.5 rounded-xl border border-[#16D9A0]/25 bg-[#050816]/85 p-3 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 font-semibold text-[#16D9A0]">
+                <Smartphone className="h-3.5 w-3.5" /> Run on Phone (Android / iPhone)
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopy("run_mobile.bat", "Mobile launcher filename")}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#16D9A0]/30 px-2 py-1 text-[11px] text-[#9BAAC5] hover:text-white"
+              >
+                <Copy className="h-3 w-3" /> Copy
+              </button>
+            </div>
+            <p className="mt-1 text-[11px] text-[#9BAAC5]">
+              Run <code className="text-[#F4F7FF]">run_mobile.bat</code> on your PC (same Wi-Fi), open the printed{" "}
+              <code className="text-[#F4F7FF]">http://&lt;PC-IP&gt;:8000</code> URL in Chrome/Safari, and tap{" "}
+              <strong>Add to Home Screen</strong>. For full offline PWA install off Wi-Fi, expose port{" "}
+              <code className="text-[#F4F7FF]">8000</code> over HTTPS (e.g., Cloudflare Tunnel or ngrok).
             </p>
           </div>
         </div>

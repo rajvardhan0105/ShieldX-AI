@@ -35,17 +35,44 @@ Double-click **`Install_and_Run.bat`** (or run `python ShieldX_Launcher.py`).
 The desktop control center gives you dedicated buttons for:
 - **INSTALL** — Sets up `.env`, installs Python & npm dependencies, verifies/trains ML models, and builds the frontend.
 - **RUN** — Starts Ollama (if installed), launches the FastAPI backend (`:8000`) + React UI (`:5173`), and opens the app in your browser.
+- **RUN (PHONE / WI-FI)** — Builds the frontend if needed, starts the single-port server on `0.0.0.0:8000`, and prints the exact Wi-Fi URL for your phone.
 - **INSTALL & RUN ALL** — Full end-to-end install and launch in one click.
 - **Install AI Model (Ollama Pull)** — Pulls lightweight or specialist local AI models (`llama3.2:1b`, `llama3.2:3b`, `qwen2.5:3b`, `phishguard-ai:latest`, `llama3:latest`).
 
 ### Option B: CLI Batch Scripts
 - Install dependencies & build frontend: `install.bat` (or `Install_and_Run.bat --cli`)
 - Run servers & open browser: `run.bat`
+- Run for phone / same Wi-Fi (single port `:8000`): `run_mobile.bat`
 
 ### Option C: In-App Install & Run Studio
 Inside the web app, click **Install App** or **Install & Run AI** (in the Landing Page, Sidebar, or **Settings → AI Engine Studio**) to:
 - Install ShieldX AI as a standalone browser/desktop PWA.
 - Start local Ollama, install new AI models with a live progress bar, switch between **Ollama**, **Google Gemini**, and **OpenAI-compatible** providers, test AI latency, and retrain ML models.
+
+---
+
+## Run on Phone (Android / iPhone)
+
+ShieldX AI runs its Python/ML/FastAPI backend on your PC or a server, and your phone connects to the mobile-ready web app / PWA.
+
+### Same Wi-Fi (1-Click)
+1. Double-click **`run_mobile.bat`** (or click **RUN (PHONE / WI-FI)** in `ShieldX_Launcher.py`).
+2. Allow Python / port `8000` in Windows Defender Firewall if prompted.
+3. On your phone (same Wi-Fi), open the printed **`http://<YOUR_PC_IP>:8000`** URL in Chrome (Android) or Safari (iPhone).
+4. Tap the browser menu → **Add to Home Screen** (includes proper Android & iOS PWA icons).
+
+### Full HTTPS PWA Install / Access Anywhere
+Expose `http://127.0.0.1:8000` over HTTPS using a tunnel such as Cloudflare Tunnel (`cloudflared tunnel --url http://127.0.0.1:8000`) or `ngrok http 8000`, then open the `https://...` URL on your phone and tap **Install App** / **Add to Home Screen**.
+
+---
+
+## Clone from GitHub
+
+```bash
+git clone https://github.com/rajvardhan0105/ShieldX-AI.git
+cd ShieldX-AI
+Install_and_Run.bat
+```
 
 ---
 

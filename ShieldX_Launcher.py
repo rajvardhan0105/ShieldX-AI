@@ -40,6 +40,26 @@ def _port_open(host: str, port: int) -> bool:
         return False
 
 
+def _get_lan_ip() -> str | None:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+            if ip and not ip.startswith(("127.", "169.254.")):
+                return ip
+    except OSError:
+        pass
+    try:
+        hostname = socket.gethostname()
+        for info in socket.getaddrinfo(hostname, None, socket.AF_INET):
+            ip = info[4][0]
+            if ip and not ip.startswith(("127.", "169.254.")):
+                return ip
+    except OSError:
+        pass
+    return None
+
+
 def _find_ollama() -> str | None:
     exe = shutil.which("ollama")
     if exe:
@@ -58,8 +78,8 @@ class ShieldXLauncherApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title("ShieldX AI — Install & Run Control Center")
-        self.root.geometry("880x640")
-        self.root.minsize(780, 560)
+        self.root.geometry("980x660")
+        self.root.minsize(860, 560)
         self.root.configure(bg="#050816")
 
         self.log_queue: queue.Queue[str] = queue.Queue()
@@ -144,6 +164,17 @@ class ShieldXLauncherApp:
             **btn_style,
         )
         self.btn_run.pack(side="left", padx=(0, 8))
+
+        self.btn_run_mobile = tk.Button(
+            btn_frame,
+            text="RUN (PHONE / WI-FI)",
+            bg="#0891B2",
+            fg="#FFFFFF",
+            activebackground="#06B6D4",
+            command=lambda: self._run_worker(self._task_run_mobile),
+            **btn_style,
+        )
+        self.btn_run_mobile.pack(side="left", padx=(0, 8))
 
         self.btn_install_run = tk.Button(
             btn_frame,
@@ -340,11 +371,7 @@ class ShieldXLauncherApp:
 
         self.log("=== Installation Completed Successfully ===")
 
-    def _task_run(self) -> None:
-        self.log("=== Launching ShieldX AI Services ===")
-        self._ensure_env()
-
-        # Start Ollama if installed and not running
+    def _ensure_ollama(self) -> None:
         if not _port_open("127.0.0.1", 11434):
             ollama_exe = _find_ollama()
             if ollama_exe:
@@ -360,6 +387,11 @@ class ShieldXLauncherApp:
                     time.sleep(0.5)
             else:
                 self.log("Ollama not detected; GenAI will use configured cloud keys or evidence fallback.")
+
+    def _task_run(self) -> None:
+        self.log("=== Launching ShieldX AI Services ===")
+        self._ensure_env()
+        self._ensure_ollama()
 
         # Start FastAPI Backend
         if not _port_open("127.0.0.1", 8000):
@@ -399,6 +431,49 @@ class ShieldXLauncherApp:
 
         self.log("ShieldX AI is LIVE! Opening browser...")
         self._open_browser()
+
+    def _task_run_mobile(self) -> None:
+        self.log("=== Launching ShieldX AI in Phone / Same Wi-Fi Mode ===")
+        self._ensure_env()
+        self._ensure_ollama()
+
+        if not (FRONTEND_DIR / "dist" / "index.html").exists():
+            npm_cmd = "npm.cmd" if sys.platform == "win32" else "npm"
+            if not (FRONTEND_DIR / "node_modules").exists():
+                rc = self._run_subprocess([npm_cmd, "install"], FRONTEND_DIR)
+                if rc != 0:
+                    raise RuntimeError("Frontend npm install failed.")
+            self.log("Building production frontend for single-port phone access...")
+            rc = self._run_subprocess([npm_cmd, "run", "build"], FRONTEND_DIR)
+            if rc != 0:
+                raise RuntimeError("Frontend production build failed.")
+
+        if _port_open("127.0.0.1", 8000):
+            self.log("Port 8000 is already in use. Click STOP first to restart on 0.0.0.0:8000 for phone access.")
+        else:
+            self.log("Starting FastAPI + Built UI on http://0.0.0.0:8000 ...")
+            self.backend_proc = subprocess.Popen(
+                [sys.executable, "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"],
+                cwd=str(ROOT_DIR),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            threading.Thread(target=self._pipe_reader, args=("BACKEND", self.backend_proc), daemon=True).start()
+
+        for _ in range(90):
+            if _http_ok("http://127.0.0.1:8000/api/health"):
+                break
+            time.sleep(0.5)
+
+        lan_ip = _get_lan_ip()
+        if lan_ip:
+            self.log(f"PHONE / WI-FI URL: http://{lan_ip}:8000")
+        else:
+            self.log("Could not auto-detect LAN IP. Run 'ipconfig' and open http://<YOUR_PC_IP>:8000")
+        self.log("LOCAL PC URL: http://127.0.0.1:8000")
+        self.log("Tip: Allow port 8000 in Windows Firewall if prompted; on phone use 'Add to Home Screen'.")
+        webbrowser.open("http://127.0.0.1:8000")
 
     def _task_install_and_run(self) -> None:
         self._task_install()
